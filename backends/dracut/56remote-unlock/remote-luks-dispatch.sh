@@ -6,13 +6,13 @@ socket=/run/tailscale-initramfs/tailscaled.sock
 show_status() {
     printf '%s\n' 'Early-boot remote unlock status'
     printf '%s\n' 'Network addresses:'
-    ip -brief address 2>&1 || true
+    /usr/bin/ip -brief address 2>&1 || true
     printf '%s\n' 'Routes:'
-    ip route show 2>&1 || true
+    /usr/bin/ip route show 2>&1 || true
     printf '%s\n' 'Tailscale:'
     /usr/bin/tailscale --socket="$socket" status --peers=false 2>&1 || true
     printf '%s\n' 'Listening TCP sockets:'
-    ss -ltn 2>&1 || true
+    /usr/bin/ss -ltn 2>&1 || true
     printf '%s\n' 'Pending password requests:'
     systemd-tty-ask-password-agent --list 2>&1 || true
     printf '%s\n' 'Relevant units:'

@@ -9,7 +9,8 @@ and intends to use semantic versioning once the first release is tagged.
 
 ### Added
 
-- Sanitized Dracut reference module for Ubuntu 26.04.
+- Distribution-oriented Dracut backend with Ubuntu 26.04 as the primary reference.
+- Standard SSH TCP port 22 for the public configuration.
 - Dedicated pre-boot Tailscale state and restricted OpenSSH dispatcher.
 - Installation, threat-model, testing, operations, and troubleshooting docs.
 - Extracted-initramfs OpenSSH integration test.

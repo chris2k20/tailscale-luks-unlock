@@ -1,16 +1,20 @@
 # Installation runbook
 
-This is a gate-based rollout, not a universal installer. Record the measured
-values for the target host and stop when a gate is not satisfied.
+This is the distribution-neutral part of a gate-based rollout, not a universal
+installer. Select a reviewed adapter from [platforms.md](platforms.md), record
+the measured values for the target host, and stop when a gate is not satisfied.
 
 ## 0. Safety gates
 
 Do not continue unless all of the following are true:
 
-- the host uses Ubuntu 26.04, Dracut, and systemd-cryptsetup;
+- the selected backend matches the host's real initramfs and cryptsetup stack;
+- the current backend's Dracut, systemd, networkd, OpenSSH, and Tailscale
+  dependencies are available on the target platform;
 - the encrypted root can be unlocked locally with the existing passphrase;
 - a working local or out-of-band console will be available for the first boot;
-- an older, known-good kernel and initramfs remain selectable in GRUB;
+- an older, known-good kernel and initramfs remain selectable in the target
+  bootloader;
 - `/boot` has enough free space for a new initramfs;
 - the machine has a wired interface that works with DHCP during early boot;
 - Secure Boot implications have been understood for this exact machine;
@@ -38,8 +42,9 @@ cryptsetup luksDump /dev/REPLACE_WITH_LUKS_DEVICE
 bootctl status || true
 efibootmgr -v || true
 mokutil --sb-state || true
-ls -lh /boot/vmlinuz-* /boot/initrd.img-*
-sha256sum /boot/initrd.img-*
+find /boot -maxdepth 2 -type f \
+  \( -name 'vmlinuz*' -o -name 'initr*' \) -ls
+sha256sum /boot/REPLACE_CURRENT_INITRAMFS /boot/REPLACE_FALLBACK_INITRAMFS
 df -h /boot
 
 ip -brief link
@@ -52,14 +57,14 @@ tailscale version
 tailscale status
 tailscale debug prefs
 
-command -v update-initramfs dracut lsinitrd
-dpkg -l | grep -E 'dracut|initramfs-tools|cryptsetup|openssh|tailscale'
+command -v dracut lsinitrd sshd tailscale tailscaled
 getent passwd root
 ```
 
 Record at least the current kernel, fallback kernel, LUKS device/UUID, physical
 interface, permanent MAC address, kernel driver, root login shell, normal
-Tailscale identity, and intended unlock identity.
+Tailscale identity, intended unlock identity, package manager, initramfs build
+command, output image path, and bootloader update/recovery method.
 
 ## 2. Make and verify a recovery backup
 
@@ -81,18 +86,21 @@ that rule without breaking required production access.
 
 Before provisioning the unlock identity, policy tests must prove:
 
-- the designated administrator can reach the unlock tag on TCP 9726;
-- the same administrator cannot reach TCP 22;
-- a second device cannot reach TCP 9726;
+- the designated administrator can reach the unlock tag on TCP 22;
+- the same administrator cannot reach an unrelated TCP port;
+- a second device cannot reach TCP 22;
 - the unlock tag cannot initiate connections to normal nodes or subnets.
 
-## 4. Install host-independent files
+## 4. Install backend dependencies and common files
 
-Install the additional network module and create protected directories:
+Install Dracut, its network/systemd-networkd integration, cryptsetup's Dracut
+integration, OpenSSH server binaries, Tailscale, `iproute`, and the utilities
+required by the module. Exact package names are distribution-specific; use the
+selected adapter and do not translate package names by guesswork.
+
+Create protected directories:
 
 ```bash
-sudo apt-get update
-sudo apt-get install dracut-network
 sudo install -d -m 0700 /etc/remote-luks-unlock
 sudo install -d -m 0700 /var/lib/tailscale-initramfs
 ```
@@ -101,15 +109,15 @@ From a checked-out copy of this repository on the server:
 
 ```bash
 sudo install -d -m 0755 /usr/lib/dracut/modules.d/56remote-unlock
-sudo install -m 0755 dracut/56remote-unlock/module-setup.sh \
-  dracut/56remote-unlock/remote-luks-dispatch.sh \
-  dracut/56remote-unlock/start-remote-unlock-sshd.sh \
+sudo install -m 0755 backends/dracut/56remote-unlock/module-setup.sh \
+  backends/dracut/56remote-unlock/remote-luks-dispatch.sh \
+  backends/dracut/56remote-unlock/start-remote-unlock-sshd.sh \
   /usr/lib/dracut/modules.d/56remote-unlock/
-sudo install -m 0644 dracut/56remote-unlock/*.service \
+sudo install -m 0644 backends/dracut/56remote-unlock/*.service \
   /usr/lib/dracut/modules.d/56remote-unlock/
 sudo install -m 0644 config/sshd_config \
   /etc/remote-luks-unlock/sshd_config
-sudo install -m 0644 config/90-remote-luks-unlock.conf \
+sudo install -m 0644 backends/dracut/90-remote-luks-unlock.conf \
   /etc/dracut.conf.d/90-remote-luks-unlock.conf
 ```
 
@@ -128,9 +136,9 @@ an interface name.
 
 Set both files to root ownership and mode 0644.
 
-Review the GRUB example and merge `rd.neednet=1` with existing kernel
-parameters; never overwrite an existing `GRUB_CMDLINE_LINUX` blindly. Install
-the reviewed result as `/etc/default/grub.d/90-remote-luks-unlock.cfg`.
+Use the platform adapter to add `rd.neednet=1` without discarding existing
+kernel parameters. Render and validate the target bootloader configuration
+before activating it.
 
 ## 6. Create dedicated SSH material
 
@@ -172,14 +180,14 @@ sudo install -d -m 0700 /var/lib/tailscale-initramfs
 sudo bash -c 'umask 077; IFS= read -r -s -p "Auth key: " key; printf "\n" >&2; printf "%s\n" "$key" > /run/remote-unlock-authkey; unset key' \
   </dev/tty
 
-sudo /usr/sbin/tailscaled \
+sudo "$(command -v tailscaled)" \
   --state=/var/lib/tailscale-initramfs/tailscaled.state \
   --socket=/run/tailscale-initramfs-provision/tailscaled.sock \
   --tun=userspace-networking \
   >/run/tailscale-initramfs-provision/tailscaled.log 2>&1 &
 provision_pid=$!
 
-sudo /usr/bin/tailscale \
+sudo "$(command -v tailscale)" \
   --socket=/run/tailscale-initramfs-provision/tailscaled.sock up \
   --auth-key=file:/run/remote-unlock-authkey \
   --hostname=REPLACE_WITH_HOST_UNLOCK \
@@ -209,27 +217,12 @@ Run the repository checks and the local OpenSSH configuration test:
 
 ```bash
 sudo tools/validate-source.sh
-sudo /usr/sbin/sshd -t -f /etc/remote-luks-unlock/sshd_config
+sudo "$(command -v sshd)" -t -f /etc/remote-luks-unlock/sshd_config
 ```
 
-Render GRUB to a temporary file before replacing the active configuration:
-
-```bash
-sudo grub-mkconfig -o /run/grub.cfg.remote-unlock-test
-sudo grub-script-check /run/grub.cfg.remote-unlock-test
-grep -m1 -E '^[[:space:]]*linux[[:space:]]' /run/grub.cfg.remote-unlock-test
-sudo update-grub
-```
-
-Build only the current kernel, preserving the fallback image:
-
-```bash
-current_kernel=$(uname -r)
-sudo update-initramfs -u -k "$current_kernel"
-unset current_kernel
-```
-
-Do not use `-k all` while the older fallback is your recovery path.
+Follow the selected platform adapter to validate the bootloader configuration
+and build **only the current kernel's initramfs**, preserving the fallback image.
+The build command and output filename are not portable across distributions.
 
 ## 9. Prove the generated artifact
 
@@ -246,9 +239,9 @@ available.
 From the designated administrator device, watch for the unlock node, then:
 
 ```bash
-ssh-keygen -R '[REPLACE_WITH_UNLOCK_NAME]:9726'
-ssh -p 9726 root@REPLACE_WITH_UNLOCK_NAME status
-ssh -p 9726 root@REPLACE_WITH_UNLOCK_NAME
+ssh-keygen -R REPLACE_WITH_UNLOCK_NAME
+ssh root@REPLACE_WITH_UNLOCK_NAME status
+ssh root@REPLACE_WITH_UNLOCK_NAME
 ```
 
 Compare the presented fingerprint with the separately recorded fingerprint.

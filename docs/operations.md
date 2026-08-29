@@ -7,7 +7,7 @@
 3. Connect from the specifically allowed administrator device:
 
    ```bash
-   ssh -p 9726 root@REPLACE_WITH_UNLOCK_NAME
+   ssh root@REPLACE_WITH_UNLOCK_NAME
    ```
 
 4. Verify any changed host-key fingerprint out of band before proceeding.
@@ -15,7 +15,7 @@
 6. Confirm the unlock node goes offline and the normal node/service boundary
    returns healthy.
 
-Use `ssh -p 9726 root@REPLACE_WITH_UNLOCK_NAME status` for diagnostics without
+Use `ssh root@REPLACE_WITH_UNLOCK_NAME status` for diagnostics without
 starting the interactive password watcher.
 
 ## Before every reboot

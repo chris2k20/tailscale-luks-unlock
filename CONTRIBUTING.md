@@ -20,7 +20,8 @@ Thank you for helping make remote unlock safer and more reproducible.
 3. For Dracut/SSH/network changes, include an `lsinitrd` inspection and the
    extracted-initramfs SSH test.
 4. Claims of support for another OS, Dracut version, network topology, or boot
-   security design require a reproducible end-to-end test matrix.
+   security design require a platform adapter and reproducible end-to-end test
+   matrix as defined in [docs/platforms.md](docs/platforms.md).
 5. Update the threat model and operations docs when a security boundary changes.
 
 It is acceptable to submit an untested idea as an issue. It is not acceptable

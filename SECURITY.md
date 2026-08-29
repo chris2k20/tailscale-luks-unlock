@@ -8,7 +8,7 @@ or boot metadata.
 
 Use GitHub's private vulnerability reporting for this repository:
 
-https://github.com/chris2k20/ubuntu-tailscale-luks-unlock/security/advisories/new
+https://github.com/chris2k20/tailscale-luks-unlock/security/advisories/new
 
 Include the affected commit, threat scenario, reproducible steps with all
 secrets replaced, and any proposed mitigation. Do not send real auth keys,

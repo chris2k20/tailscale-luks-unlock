@@ -9,7 +9,7 @@ missing NIC driver, an incorrect permanent MAC, no DHCP/Internet, missing
 Prove the physical interface has an address and route before debugging
 Tailscale. Then inspect `tailscaled-initramfs.service`.
 
-## Tailscale is online but TCP 9726 is closed
+## Tailscale is online but TCP 22 is closed
 
 The SSH service waits for a `100.x` address before binding. Inspect
 `remote-unlock-sshd.service`, `/run/sshd`, the effective sshd configuration,

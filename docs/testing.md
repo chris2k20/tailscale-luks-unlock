@@ -16,7 +16,8 @@ obvious credential filenames. Run ShellCheck as well when available.
 
 ```bash
 kernel=$(uname -r)
-initrd=/boot/initrd.img-$kernel
+initrd=REPLACE_WITH_PLATFORM_INITRAMFS_PATH
+test -r "$initrd"
 sudo lsinitrd -m "$initrd"
 sudo lsinitrd "$initrd" > /run/remote-unlock-lsinitrd.txt
 ```
@@ -80,7 +81,9 @@ sudo tools/test-extracted-sshd.sh \
 The helper bind-mounts `/dev` because `/run` is often mounted `nodev`, creates
 the runtime directory normally supplied by systemd, starts the extracted sshd
 on loopback port 19726, proves `status` succeeds, and proves `uname` is rejected
-with exit status 126. It cleans up its listener, mount, and extraction tree.
+with exit status 126. The high loopback port avoids colliding with the host's
+normal SSH service; it does not change the shipped pre-boot default of TCP 22.
+The helper cleans up its listener, mount, and extraction tree.
 
 ## 5. Tailscale state check
 
@@ -98,9 +101,9 @@ The first real boot is mandatory. Capture timings and results for:
 | Boundary | Required result |
 |---|---|
 | pre-boot Tailscale identity | online |
-| administrator to TCP 9726 | reachable |
-| administrator to TCP 22 | denied/timeout |
-| second Tailnet device to TCP 9726 | denied |
+| administrator to TCP 22 | reachable |
+| administrator to an unrelated TCP port | denied/timeout |
+| second Tailnet device to TCP 22 | denied |
 | SSH host key | exact pinned fingerprint |
 | approved public key | accepted |
 | forbidden command | exit 126 |

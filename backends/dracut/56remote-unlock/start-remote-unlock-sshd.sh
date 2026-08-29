@@ -8,8 +8,8 @@ while :; do
     case "$tailscale_ip" in
         100.*)
             exec /usr/sbin/sshd -D -e -f /etc/ssh/sshd_config \
-                -o "ListenAddress=${tailscale_ip}:9726"
+                -o "ListenAddress=${tailscale_ip}:22"
             ;;
     esac
-    sleep 5
+    /usr/bin/sleep 5
 done

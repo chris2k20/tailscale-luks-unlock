@@ -32,7 +32,7 @@ root_shell() {
 }
 
 check() {
-    require_binaries awk bash sed tail tailscale tailscaled sshd \
+    require_binaries awk bash sed sleep tail tailscale tailscaled sshd \
         systemd-tty-ask-password-agent ip ss || return 1
     [[ -r /var/lib/tailscale-initramfs/tailscaled.state ]] || return 1
     [[ -r "${config_dir}/authorized_keys" ]] || return 1
@@ -62,11 +62,16 @@ install() {
 
     shell=$(root_shell) || return 1
     inst_binary "$shell"
-    inst_binary /usr/bin/tailscale
-    inst_binary /usr/sbin/tailscaled
-    inst_binary /usr/sbin/sshd
-    inst_binary /usr/bin/systemd-tty-ask-password-agent
-    inst_binary /usr/bin/ss
+    # Resolve host package paths, then install stable paths used by the initrd
+    # units and scripts. This avoids assuming a distribution's /usr layout.
+    inst_binary "$(command -v tailscale)" /usr/bin/tailscale
+    inst_binary "$(command -v tailscaled)" /usr/sbin/tailscaled
+    inst_binary "$(command -v sshd)" /usr/sbin/sshd
+    inst_binary "$(command -v systemd-tty-ask-password-agent)" \
+        /usr/bin/systemd-tty-ask-password-agent
+    inst_binary "$(command -v ip)" /usr/bin/ip
+    inst_binary "$(command -v ss)" /usr/bin/ss
+    inst_binary "$(command -v sleep)" /usr/bin/sleep
 
     for helper_dir in /usr/lib/ssh /usr/lib64/misc /usr/lib/misc \
         /usr/libexec/openssh /usr/libexec/ssh /usr/lib/openssh; do

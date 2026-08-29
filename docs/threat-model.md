@@ -72,5 +72,5 @@ been exposed:
 
 Tailscale grants are additive. A narrow grant never overrides a broader grant.
 The complete policy, including legacy ACLs/grants, must be reviewed. A
-successful `tailscale ping` is not proof that TCP 9726 is allowed or that other
+successful `tailscale ping` is not proof that TCP 22 is allowed or that other
 TCP ports are denied.

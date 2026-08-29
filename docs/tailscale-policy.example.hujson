@@ -15,7 +15,7 @@
     {
       "src": ["unlock-admin"],
       "dst": ["tag:luks-unlock"],
-      "ip": ["tcp:9726"],
+      "ip": ["tcp:22"],
     },
   ],
 
@@ -25,13 +25,13 @@
     {
       "src": "100.64.0.10",
       "proto": "tcp",
-      "accept": ["tag:luks-unlock:9726"],
-      "deny": ["tag:luks-unlock:22"],
+      "accept": ["tag:luks-unlock:22"],
+      "deny": ["tag:luks-unlock:2222"],
     },
     {
       "src": "100.64.0.20",
       "proto": "tcp",
-      "deny": ["tag:luks-unlock:9726"],
+      "deny": ["tag:luks-unlock:22"],
     },
     {
       "src": "tag:luks-unlock",
