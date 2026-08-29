@@ -16,16 +16,33 @@ initramfs.
 > unchanged fallback kernel/initramfs, and perform the first boot with a local
 > console available.
 
-## Tested scope
+## Evidence and current validation status
 
-The reference implementation has completed a real end-to-end boot and unlock
-on:
+The host-specific deployment from which this project was extracted completed a
+real end-to-end boot and unlock on:
 
 - Ubuntu 26.04 LTS
 - Dracut 110 with systemd-cryptsetup
 - wired Ethernet with DHCP
 - Tailscale 1.102.x
 - OpenSSH 10.x
+
+That deployment proved pre-boot Tailscale connectivity, TCP 9726 with TCP 22
+denied, pinned SSH host key, public-key login, forced-command restrictions,
+interactive LUKS unlock, clean switch-root, return of the normal Tailscale
+identity, and healthy host/cluster services.
+
+The exact sanitized, host-neutral commit in this repository has passed source
+syntax, ShellCheck, credential/identifier leak checks, and CI. It has **not yet
+been boot-tested on a second clean machine**. Its dynamic NIC-driver handling
+and Dracut module number 56 are intentional generalizations of the tested
+host-specific deployment. Until that independent boot test exists, this is a
+reviewable reference/candidate implementation, not a guaranteed installer.
+
+The underlying test did not intentionally exercise a wrong passphrase, a real
+Internet outage, a full power cycle, or booting the preserved fallback kernel.
+Policy tests covered an unauthorized second device, but a second live device
+was not used during the boot test.
 
 It has **not** been validated as-is on `initramfs-tools`, Dropbear, Wi-Fi,
 bonded/VLAN interfaces, Secure Boot configurations, TPM-bound unlock, or other
