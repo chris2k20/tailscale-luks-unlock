@@ -1,0 +1,5 @@
+# Merge required existing kernel parameters into this value. Do not overwrite
+# an existing GRUB_CMDLINE_LINUX blindly.
+GRUB_TIMEOUT_STYLE=menu
+GRUB_TIMEOUT=5
+GRUB_CMDLINE_LINUX="rd.neednet=1"

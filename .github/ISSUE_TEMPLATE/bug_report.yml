@@ -1,0 +1,44 @@
+name: Bug report
+description: Report a reproducible defect without exposing host credentials or metadata
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Remove all auth keys, Tailscale state, private keys, passphrases, real IPs, hostnames, and fingerprints. Use private vulnerability reporting for security issues.
+  - type: input
+    id: version
+    attributes:
+      label: Commit or version
+      placeholder: Git commit SHA
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Sanitized environment
+      description: OS, kernel, Dracut, OpenSSH, Tailscale, NIC driver, and boot mode
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior and sanitized evidence
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety check
+      options:
+        - label: I removed credentials, private Tailnet data, real hostnames/IPs, and fingerprints.
+          required: true
+        - label: This is not a private security vulnerability report.
+          required: true

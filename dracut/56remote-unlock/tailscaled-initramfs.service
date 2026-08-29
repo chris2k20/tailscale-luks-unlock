@@ -1,0 +1,20 @@
+[Unit]
+Description=Dedicated Tailscale identity for remote LUKS unlock
+Documentation=https://tailscale.com/docs/reference/tailscaled
+DefaultDependencies=no
+Wants=systemd-networkd.service
+After=systemd-networkd.service
+Before=initrd-switch-root.target
+Conflicts=initrd-switch-root.target
+
+[Service]
+Type=notify
+ExecStart=/usr/sbin/tailscaled --state=/var/lib/tailscale-initramfs/tailscaled.state --socket=/run/tailscale-initramfs/tailscaled.sock --port=0
+ExecStopPost=/usr/sbin/tailscaled --cleanup
+Restart=on-failure
+RestartSec=5s
+RuntimeDirectory=tailscale-initramfs
+RuntimeDirectoryMode=0755
+
+[Install]
+WantedBy=sysinit.target

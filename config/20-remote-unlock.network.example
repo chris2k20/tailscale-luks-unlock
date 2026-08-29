@@ -1,0 +1,16 @@
+# Copy to /etc/remote-luks-unlock/20-wired.network and replace this MAC address.
+# Obtain it with: ip -brief link
+[Match]
+PermanentMACAddress=00:11:22:33:44:55
+
+[Network]
+DHCP=yes
+IPv6AcceptRA=yes
+DNSDefaultRoute=yes
+
+[DHCPv4]
+UseDNS=yes
+UseRoutes=yes
+
+[DHCPv6]
+UseDNS=yes

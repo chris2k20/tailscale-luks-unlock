@@ -1,0 +1,18 @@
+# Host-local credentials and generated state must never be committed.
+authorized_keys
+ssh_host_*_key
+ssh_host_*_key.pub
+tailscaled.state
+*authkey*
+*auth-key*
+
+# Generated boot artifacts and extracted initramfs trees.
+initrd*
+*.img
+*.cpio
+extract/
+
+# Editor and operating-system files.
+.DS_Store
+*.swp
+*.swo

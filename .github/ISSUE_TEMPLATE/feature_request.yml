@@ -1,0 +1,28 @@
+name: Feature request
+description: Propose a scoped improvement or new tested platform
+title: "[Feature]: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed approach
+    validations:
+      required: true
+  - type: textarea
+    id: security
+    attributes:
+      label: Security and recovery impact
+      description: Explain changes to trust boundaries, credentials, and failure recovery.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Available test evidence

@@ -1,0 +1,19 @@
+[Unit]
+Description=Restricted OpenSSH for interactive LUKS unlock over Tailscale
+DefaultDependencies=no
+Wants=tailscaled-initramfs.service
+After=tailscaled-initramfs.service systemd-networkd.service
+Before=initrd-switch-root.target
+Conflicts=initrd-switch-root.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/start-remote-unlock-sshd
+Restart=always
+RestartSec=5s
+RuntimeDirectory=sshd
+RuntimeDirectoryMode=0755
+KillMode=process
+
+[Install]
+WantedBy=sysinit.target
